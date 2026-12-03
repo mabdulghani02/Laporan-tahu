@@ -355,15 +355,14 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI SUPABASE (Ganti SUPABASE_URL dengan Project URL Supabase Anda)
+    // KONFIGURASI SUPABASE
     // =========================================================================
-    const SUPABASE_URL = "https://ISI-PROJECT-ID-ANDA.supabase.co";
+    const SUPABASE_URL = "https://fiazkjhisoyrwivmbwsx.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_6gPIg_82tlP5gcUcxIAbNQ_3UAImi8n";
 
     let supabaseClient = null;
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_URL.includes("ISI-PROJECT-ID") &&
       SUPABASE_ANON_KEY.length > 20;
 
     if (isSupabaseConfigured && window.supabase) {
@@ -582,7 +581,7 @@
 
     async function fetchAllCloudRecords() {
       if (!supabaseClient) {
-        setSyncStatus("offline", "Isi URL Supabase");
+        setSyncStatus("offline", "Mode Lokal");
         renderRekapTable();
         return;
       }
@@ -671,7 +670,7 @@
       renderRekapTable();
 
       if (!supabaseClient) {
-        showToast("Tersimpan lokal (Isi SUPABASE_URL di kode agar sinkron cloud)");
+        showToast("Tersimpan lokal");
         return;
       }
 
