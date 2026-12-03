@@ -1,4 +1,4 @@
-const CACHE_NAME = "posisi-tahu-sari-kedele-v1";
+const CACHE_NAME = "posisi-tahu-sari-kedele-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -32,13 +32,10 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-
-  // Jangan meng-cache request API Supabase agar data selalu fresh saat online
   if (url.hostname.includes("supabase.co")) {
     return;
   }
 
-  // Strategi Stale-While-Revalidate untuk aset halaman & CDN
   event.respondWith(
     caches.match(req).then((cachedResponse) => {
       const networkFetch = fetch(req)
