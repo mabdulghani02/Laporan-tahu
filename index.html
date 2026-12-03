@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Laporan Posisi Tahu - Sari Kedele</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #0b141a;
+      --bg-card: #111b21;
+      --bg-input: #1f2c34;
+      --border-subtle: #2a3942;
+      --accent: #00a884;
+      --accent-hover: #008f70;
+      --wa-bubble: #005c4b;
+      --text-primary: #e9edef;
+      --text-secondary: #8696a0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding-bottom: 84px;
+    }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+    .input-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .input-box:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .pill-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .pill-btn.active {
+      background-color: rgba(0, 168, 132, 0.18);
+      border-color: var(--accent);
+      color: #00e6b5;
+      font-weight: 600;
+    }
+    .wa-bubble {
+      background-color: var(--wa-bubble);
+      border-radius: 12px 12px 2px 12px;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .rekap-table th, .rekap-table td {
+      border: 1px solid #2a3942;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .rekap-table th {
+      background-color: #18252d;
+      color: #e9edef;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .rekap-table tr:nth-child(even) td {
+      background-color: rgba(31, 44, 52, 0.35);
+    }
+    .rekap-summary td {
+      background-color: #162229 !important;
+      font-weight: 700;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#111b21]/95 backdrop-blur border-b border-[#2a3942] px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#00a884]/15 border border-[#00a884]/40 flex items-center justify-center text-[#00a884]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight text-[#e9edef]">Laporan Posisi Tahu</h1>
+          <p class="text-[11px] text-[#00a884] font-medium">RM Tahu Sumedang Sari Kedele</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="syncBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#1f2c34] border border-[#2a3942] text-[#8696a0]">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="syncText">Menghubungkan...</span>
+        </div>
+        <button id="btnReset" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#1f2c34] border border-[#2a3942] text-xs text-[#e9edef] hover:border-[#00a884]">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab -->
+    <div class="max-w-lg mx-auto grid grid-cols-2 gap-2 mt-3">
+      <button id="tabBtnForm" type="button" onclick="switchTab('form')" class="py-2 rounded-lg text-xs font-semibold bg-[#00a884] text-[#0b141a]">
+        Input & Pesan WA
+      </button>
+      <button id="tabBtnRekap" type="button" onclick="switchTab('rekap')" class="py-2 rounded-lg text-xs font-semibold bg-[#1f2c34] text-[#8696a0] border border-[#2a3942]">
+        Rekap Penjualan Perjam
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: FORM INPUT & LIVE PREVIEW ==================== -->
+    <section id="viewForm" class="space-y-4">
+
+      <!-- Waktu & Penjualan Berjalan -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Waktu & Penjualan</span>
+          <button type="button" id="btnNow" class="text-[11px] px-2.5 py-1 rounded-md bg-[#00a884]/15 text-[#00e6b5] border border-[#00a884]/30 font-medium">
+            Update Sekarang
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-[#8696a0] mb-1">Tanggal</label>
+            <input type="date" id="inpDate" class="input-box w-full px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-[#8696a0] mb-1">Jam Laporan</label>
+            <input type="time" id="inpTime" class="input-box w-full px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-[#8696a0] mb-1">Tahu Terjual (Ancak)</label>
+            <input type="text" inputmode="decimal" id="inpTerjual" placeholder="Contoh: 1,25" class="input-box w-full px-3 py-2 text-base font-bold text-[#00e6b5]" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-[#8696a0] mb-1">Tahu Baru Hari Ini (Rekap)</label>
+            <input type="text" inputmode="decimal" id="inpBaru" placeholder="Contoh: 4" class="input-box w-full px-3 py-2 text-base font-semibold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Posisi Tahu (Sisa Stok) -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Posisi Tahu (Sisa Stok)</span>
+          <span class="text-[11px] text-[#8696a0]">0 / kosong = "-"</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="input-box p-2.5">
+            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+              <span class="font-bold text-[#e9edef]">Pb</span>
+              <span>Pabrik</span>
+            </div>
+            <input type="text" inputmode="decimal" id="inpPb" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+          </div>
+
+          <div class="input-box p-2.5">
+            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+              <span class="font-bold text-[#e9edef]">Pg</span>
+              <span>Penggorengan</span>
+            </div>
+            <input type="text" inputmode="decimal" id="inpPg" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+          </div>
+
+          <div class="input-box p-2.5">
+            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+              <span class="font-bold text-[#e9edef]">KT</span>
+              <span>Kotak Tahu</span>
+            </div>
+            <input type="text" inputmode="decimal" id="inpKt" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+          </div>
+
+          <div class="input-box p-2.5">
+            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+              <span class="font-bold text-[#e9edef]">Es</span>
+              <span>Pendingin</span>
+            </div>
+            <input type="text" inputmode="decimal" id="inpEs" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[#2a3942] flex items-center justify-between">
+          <div>
+            <span class="block text-[11px] text-[#8696a0]">Total Sisa Ancak</span>
+            <span id="txtTotalSisa" class="text-xl font-extrabold text-[#00e6b5]">0</span>
+          </div>
+          <div class="text-right">
+            <span class="block text-[11px] text-[#8696a0] mb-1">Total Akumulasi (/8)</span>
+            <div class="inline-flex items-center gap-1 input-box px-2.5 py-1">
+              <span id="txtTotalSisaSmall" class="text-sm font-bold text-[#e9edef]">0</span>
+              <span class="text-[#8696a0] text-sm">/</span>
+              <input type="text" inputmode="decimal" id="inpKapasitas" value="8" class="w-9 bg-transparent text-sm font-bold text-center text-[#00e6b5] focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Penggorengan -->
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Status Penggorengan</span>
+          <span id="txtFryStatusLabel" class="text-[11px] text-[#8696a0]">Off</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-fry="none" class="pill-btn py-2 rounded-lg text-xs">Hilangkan</button>
+          <button type="button" data-fry="off" class="pill-btn active py-2 rounded-lg text-xs">Off</button>
+          <button type="button" data-fry="on" class="pill-btn py-2 rounded-lg text-xs">On / Nyala</button>
+          <button type="button" data-fry="custom" class="pill-btn py-2 rounded-lg text-xs">Kustom</button>
+        </div>
+        <input type="text" id="inpFryCustom" placeholder="Tulis status penggorengan..." class="hidden input-box w-full px-3 py-2 text-xs mt-2" />
+      </div>
+
+      <!-- Catatan Pembuatan / Alokasi -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Catatan Pembuatan / Alokasi</span>
+          <button type="button" id="btnClearAlloc" class="text-[11px] text-rose-400 hover:underline">Hapus Semua</button>
+        </div>
+        <p class="text-[11px] text-[#8696a0]">Ketuk untuk menambah item dibuat (muncul jika diisi &gt; 0):</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="addAllocationRow('tahu kuning')" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">+ tahu kuning</button>
+          <button type="button" onclick="addAllocationRow('tasuso')" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">+ tasuso</button>
+          <button type="button" onclick="addAllocationRow('gehu')" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">+ gehu</button>
+          <button type="button" onclick="addAllocationRow('menu')" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">+ menu</button>
+          <button type="button" onclick="addAllocationRow('')" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">+ kustom</button>
+        </div>
+        <div id="allocContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Live Preview Pesan WhatsApp -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#00a884]"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#e9edef]">Live Preview Pesan WhatsApp</span>
+          </div>
+          <span class="text-[11px] text-[#8696a0]">Siap kirim</span>
+        </div>
+
+        <div class="bg-[#0b141a] p-3 rounded-xl border border-[#2a3942]">
+          <div class="wa-bubble p-3 text-[13.5px] leading-relaxed text-[#e9edef] whitespace-pre-wrap font-normal" id="previewBox"></div>
+        </div>
+
+        <button type="button" id="btnSaveCloud" class="w-full py-2.5 rounded-xl bg-[#00a884]/20 border border-[#00a884] text-[#00e6b5] text-xs font-bold hover:bg-[#00a884]/30 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <span>Simpan & Sinkronkan ke Semua Perangkat</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: REKAP PENJUALAN PERJAM ==================== -->
+    <section id="viewRekap" class="hidden space-y-4">
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold tracking-wide text-[#e9edef]">REKAP PENJUALAN PERJAM</h2>
+            <p class="text-[11px] text-[#00a884] font-semibold">TAHU SUMEDANG SARI KEDELE</p>
+          </div>
+          <button type="button" onclick="fetchAllCloudRecords()" class="px-2.5 py-1.5 rounded-lg bg-[#1f2c34] border border-[#2a3942] text-[11px] text-[#00e6b5]">
+            Refresh Cloud
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-[#8696a0] whitespace-nowrap">HARI / TANGGAL :</label>
+          <input type="date" id="rekapDatePicker" class="input-box flex-1 px-3 py-1.5 text-xs font-semibold" />
+        </div>
+        <p id="rekapDateFullText" class="text-xs font-bold text-[#00e6b5]"></p>
+
+        <!-- Riwayat Tanggal Tersimpan di Cloud -->
+        <div id="savedDatesChips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Tabel Kertas Rekap Fisik -->
+        <div class="overflow-x-auto rounded-lg border border-[#2a3942]">
+          <table class="rekap-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th class="w-16">JAM</th>
+                <th>HARI INI</th>
+                <th>KEMARIN</th>
+                <th>MINGGU LALU</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Catatan Alokasi Bawah Kertas -->
+        <div class="pt-2 space-y-1.5 text-xs border-t border-[#2a3942]">
+          <div class="flex justify-between py-1 border-b border-[#2a3942]/60">
+            <span class="font-bold text-[#e9edef]">TAHU KUNING</span>
+            <span id="rekTahuKuning" class="font-bold text-[#00e6b5]">: -</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[#2a3942]/60">
+            <span class="font-bold text-[#e9edef]">GEHU</span>
+            <span id="rekGehu" class="font-bold text-[#00e6b5]">: -</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[#2a3942]/60">
+            <span class="font-bold text-[#e9edef]">TASUSO</span>
+            <span id="rekTasuso" class="font-bold text-[#00e6b5]">: -</span>
+          </div>
+          <div class="flex justify-between py-1">
+            <span class="font-bold text-[#e9edef]">MENU</span>
+            <span id="rekMenu" class="font-bold text-[#00e6b5]">: -</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Action Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-[#111b21]/95 backdrop-blur border-t border-[#2a3942] px-4 py-3">
+    <div class="max-w-lg mx-auto grid grid-cols-2 gap-3">
+      <button type="button" id="btnCopy" class="py-2.5 px-4 rounded-xl bg-[#1f2c34] border border-[#2a3942] text-sm font-semibold text-[#e9edef] flex items-center justify-center gap-2 active:scale-[0.99]">
+        <span>Salin Pesan</span>
+      </button>
+      <button type="button" id="btnWa" class="py-2.5 px-4 rounded-xl bg-[#00a884] hover:bg-[#008f70] text-sm font-bold text-[#0b141a] flex items-center justify-center gap-2 active:scale-[0.99]">
+        <span>Kirim WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#00a884] text-[#0b141a] text-xs font-bold shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI SUPABASE (Ganti SUPABASE_URL dengan Project URL Supabase Anda)
+    // =========================================================================
+    const SUPABASE_URL = "https://ISI-PROJECT-ID-ANDA.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_6gPIg_82tlP5gcUcxIAbNQ_3UAImi8n";
+
+    let supabaseClient = null;
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("ISI-PROJECT-ID") &&
+      SUPABASE_ANON_KEY.length > 20;
+
+    if (isSupabaseConfigured && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const BULAN_ID = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const LOCAL_CACHE_KEY = "sari_kedele_rekap_cache_v1";
+
+    let fryMode = "off"; // 'none' | 'off' | 'on' | 'custom'
+    let allocations = []; // [{ id, name, qty }]
+    let recordsMap = {}; // { 'YYYY-MM-DD': { ... } }
+
+    // =========================================================================
+    // HELPER FORMAT ANGKA & TANGGAL
+    // =========================================================================
+    function parseNum(val) {
+      if (val === null || val === undefined) return 0;
+      const cleaned = String(val).trim().replace(",", ".");
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function formatNumID(num) {
+      if (num === null || num === undefined || isNaN(num)) return "0";
+      const rounded = Math.round(num * 1000) / 1000;
+      return String(rounded).replace(".", ",");
+    }
+
+    function formatStockLine(num) {
+      return num > 0 ? formatNumID(num) : "-";
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentTimeInput() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function shiftDateISO(isoStr, deltaDays) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function formatTanggalIndo(isoStr) {
+      if (!isoStr) return "";
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${HARI_ID[dt.getDay()]}, ${d} ${BULAN_ID[m - 1]} ${y}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      label.textContent = text;
+      dot.className = "w-2 h-2 rounded-full ";
+      if (state === "online") dot.className += "bg-[#00e6b5]";
+      else if (state === "syncing") dot.className += "bg-amber-400 animate-pulse";
+      else dot.className += "bg-rose-400";
+    }
+
+    // =========================================================================
+    // KALKULASI & RENDER LIVE PREVIEW PESAN WA
+    // =========================================================================
+    function buildWhatsAppMessage() {
+      const dateISO = document.getElementById("inpDate").value || getTodayISO();
+      const timeRaw = document.getElementById("inpTime").value || getCurrentTimeInput();
+      const jamTitik = timeRaw.replace(":", ".");
+      const terjual = parseNum(document.getElementById("inpTerjual").value);
+
+      const pb = parseNum(document.getElementById("inpPb").value);
+      const pg = parseNum(document.getElementById("inpPg").value);
+      const kt = parseNum(document.getElementById("inpKt").value);
+      const es = parseNum(document.getElementById("inpEs").value);
+
+      const totalSisa = pb + pg + kt + es;
+      const kapasitas = parseNum(document.getElementById("inpKapasitas").value) || 8;
+
+      document.getElementById("txtTotalSisa").textContent = formatNumID(totalSisa);
+      document.getElementById("txtTotalSisaSmall").textContent = formatNumID(totalSisa);
+
+      const lines = [
+        formatTanggalIndo(dateISO),
+        `jam ${jamTitik} tahu terjual ${formatNumID(terjual)} ancak`,
+        "",
+        "Posisi Tahu :",
+        `•Pb ${formatStockLine(pb)}`,
+        `•Pg ${formatStockLine(pg)}`,
+        `•KT ${formatStockLine(kt)}`,
+        `•Es ${formatStockLine(es)}`,
+        `Total Ancak ${formatNumID(totalSisa)}/${formatNumID(kapasitas)}`
+      ];
+
+      const footerLines = [];
+      if (fryMode === "off") {
+        footerLines.push("*) penggorengan off");
+      } else if (fryMode === "on") {
+        footerLines.push("*) penggorengan on");
+      } else if (fryMode === "custom") {
+        const customTxt = document.getElementById("inpFryCustom").value.trim();
+        if (customTxt) footerLines.push(`*) ${customTxt}`);
+      }
+
+      allocations.forEach((item) => {
+        const name = item.name.trim();
+        const qty = parseNum(item.qty);
+        if (name && qty > 0) {
+          footerLines.push(`*) dibuat ${name} ${formatNumID(qty)} ancak`);
+        }
+      });
+
+      if (footerLines.length > 0) {
+        lines.push("");
+        lines.push(...footerLines);
+      }
+
+      const finalMsg = lines.join("\n");
+      document.getElementById("previewBox").textContent = finalMsg;
+      return finalMsg;
+    }
+
+    // =========================================================================
+    // MANAJEMEN ALOKASI PEMBUATAN
+    // =========================================================================
+    function addAllocationRow(defaultName = "", defaultQty = "") {
+      allocations.push({
+        id: Date.now() + Math.random(),
+        name: defaultName,
+        qty: defaultQty
+      });
+      renderAllocations();
+      buildWhatsAppMessage();
+    }
+
+    function removeAllocationRow(id) {
+      allocations = allocations.filter((a) => a.id !== id);
+      renderAllocations();
+      buildWhatsAppMessage();
+    }
+
+    function renderAllocations() {
+      const container = document.getElementById("allocContainer");
+      container.innerHTML = "";
+      allocations.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2";
+        row.innerHTML = `
+          <span class="text-xs text-[#00a884] font-bold whitespace-nowrap">*) dibuat</span>
+          <input type="text" value="${item.name}" placeholder="nama item"
+            class="input-box flex-1 px-2.5 py-1.5 text-xs"
+            oninput="updateAllocField(${item.id}, 'name', this.value)" />
+          <input type="text" inputmode="decimal" value="${item.qty}" placeholder="0"
+            class="input-box w-16 px-2 py-1.5 text-xs text-center font-bold text-[#00e6b5]"
+            oninput="updateAllocField(${item.id}, 'qty', this.value)" />
+          <span class="text-xs text-[#8696a0]">ancak</span>
+          <button type="button" onclick="removeAllocationRow(${item.id})" class="px-2 py-1 text-rose-400 text-xs font-bold">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateAllocField(id, field, val) {
+      const target = allocations.find((a) => a.id === id);
+      if (target) {
+        target[field] = val;
+        buildWhatsAppMessage();
+      }
+    }
+
+    // =========================================================================
+    // SINKRONISASI SUPABASE & CACHE LOKAL
+    // =========================================================================
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (raw) recordsMap = JSON.parse(raw);
+      } catch (e) {
+        recordsMap = {};
+      }
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(recordsMap));
+      } catch (e) {}
+    }
+
+    async function fetchAllCloudRecords() {
+      if (!supabaseClient) {
+        setSyncStatus("offline", "Isi URL Supabase");
+        renderRekapTable();
+        return;
+      }
+
+      setSyncStatus("syncing", "Menyinkronkan...");
+      const { data, error } = await supabaseClient
+        .from("rekap_posisi_tahu")
+        .select("*")
+        .order("tanggal", { ascending: false })
+        .limit(90);
+
+      if (error) {
+        console.error("Supabase fetch error:", error);
+        setSyncStatus("offline", "Gagal Sinkron");
+        return;
+      }
+
+      if (data) {
+        data.forEach((row) => {
+          recordsMap[row.tanggal] = row;
+        });
+        saveLocalCache();
+        setSyncStatus("online", "Tersinkron Cloud");
+        renderRekapTable();
+      }
+    }
+
+    async function saveReportToCloud() {
+      const dateISO = document.getElementById("inpDate").value || getTodayISO();
+      const timeRaw = document.getElementById("inpTime").value || getCurrentTimeInput();
+      const hourInt = parseInt(timeRaw.split(":")[0], 10);
+
+      const terjual = parseNum(document.getElementById("inpTerjual").value);
+      const baruInput = document.getElementById("inpBaru").value.trim();
+
+      const pb = parseNum(document.getElementById("inpPb").value);
+      const pg = parseNum(document.getElementById("inpPg").value);
+      const kt = parseNum(document.getElementById("inpKt").value);
+      const es = parseNum(document.getElementById("inpEs").value);
+      const totalSisa = pb + pg + kt + es;
+
+      const existing = recordsMap[dateISO] || {
+        tanggal: dateISO,
+        jam_terjual: {},
+        baru: 0,
+        sisa_kemarin: 0,
+        sisa_hari_ini: 0,
+        detail_sisa: { pb: 0, pg: 0, kt: 0, es: 0 },
+        alokasi: { "tahu kuning": 0, gehu: 0, tasuso: 0, menu: 0 },
+        penggorengan: fryMode
+      };
+
+      const updatedJam = { ...(existing.jam_terjual || {}) };
+      if (!isNaN(hourInt) && hourInt >= 6 && hourInt <= 22) {
+        updatedJam[String(hourInt)] = terjual;
+      }
+
+      const updatedAlokasi = { ...(existing.alokasi || { "tahu kuning": 0, gehu: 0, tasuso: 0, menu: 0 }) };
+      allocations.forEach((item) => {
+        const key = item.name.trim().toLowerCase();
+        const qty = parseNum(item.qty);
+        if (key && qty > 0) {
+          updatedAlokasi[key] = qty;
+        }
+      });
+
+      const yesterdayISO = shiftDateISO(dateISO, -1);
+      const autoSisaKemarin = recordsMap[yesterdayISO]
+        ? parseNum(recordsMap[yesterdayISO].sisa_hari_ini)
+        : parseNum(existing.sisa_kemarin);
+
+      const payload = {
+        tanggal: dateISO,
+        jam_terjual: updatedJam,
+        baru: baruInput !== "" ? parseNum(baruInput) : parseNum(existing.baru),
+        sisa_kemarin: autoSisaKemarin,
+        sisa_hari_ini: totalSisa,
+        detail_sisa: { pb, pg, kt, es },
+        alokasi: updatedAlokasi,
+        penggorengan: fryMode,
+        updated_at: new Date().toISOString()
+      };
+
+      recordsMap[dateISO] = payload;
+      saveLocalCache();
+      renderRekapTable();
+
+      if (!supabaseClient) {
+        showToast("Tersimpan lokal (Isi SUPABASE_URL di kode agar sinkron cloud)");
+        return;
+      }
+
+      setSyncStatus("syncing", "Menyimpan...");
+      const { error } = await supabaseClient
+        .from("rekap_posisi_tahu")
+        .upsert(payload, { onConflict: "tanggal" });
+
+      if (error) {
+        console.error("Supabase upsert error:", error);
+        setSyncStatus("offline", "Gagal Simpan Cloud");
+        showToast("Gagal sinkron ke Supabase: " + error.message);
+      } else {
+        setSyncStatus("online", "Tersinkron Cloud");
+        showToast("Berhasil disimpan & sinkron semua perangkat!");
+      }
+    }
+
+    function initRealtimeSubscription() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel("rekap-posisi-tahu-sync")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "rekap_posisi_tahu" },
+          (payload) => {
+            if (payload.new && payload.new.tanggal) {
+              recordsMap[payload.new.tanggal] = payload.new;
+              saveLocalCache();
+              renderRekapTable();
+              setSyncStatus("online", "Update Real-time");
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    // =========================================================================
+    // RENDER TABEL REKAP PENJUALAN PERJAM (FORMAT LEMBAR KERTAS)
+    // =========================================================================
+    function renderRekapTable() {
+      const selectedDate = document.getElementById("rekapDatePicker").value || getTodayISO();
+      const yesterdayDate = shiftDateISO(selectedDate, -1);
+      const lastWeekDate = shiftDateISO(selectedDate, -7);
+
+      document.getElementById("rekapDateFullText").textContent = formatTanggalIndo(selectedDate);
+
+      const chipsEl = document.getElementById("savedDatesChips");
+      const sortedDates = Object.keys(recordsMap).sort().reverse().slice(0, 14);
+      chipsEl.innerHTML = sortedDates
+        .map((d) => {
+          const active = d === selectedDate ? "bg-[#00a884] text-[#0b141a] font-bold" : "bg-[#1f2c34] text-[#8696a0]";
+          return `<button type="button" onclick="selectRekapDate('${d}')" class="px-2.5 py-1 rounded-md text-[11px] whitespace-nowrap border border-[#2a3942] ${active}">${d}</button>`;
+        })
+        .join("");
+
+      const recToday = recordsMap[selectedDate] || {};
+      const recYest = recordsMap[yesterdayDate] || {};
+      const recWeek = recordsMap[lastWeekDate] || {};
+
+      const formatCell = (rec, hour) => {
+        if (!rec || !rec.jam_terjual || rec.jam_terjual[String(hour)] === undefined) return "-";
+        const val = parseNum(rec.jam_terjual[String(hour)]);
+        return val > 0 ? formatNumID(val) : "-";
+      };
+
+      const tbody = document.getElementById("rekapTableBody");
+      let rowsHTML = "";
+
+      for (let h = 6; h <= 22; h++) {
+        rowsHTML += `
+          <tr>
+            <td class="font-bold text-[#8696a0]">${h}</td>
+            <td class="font-bold text-[#00e6b5]">${formatCell(recToday, h)}</td>
+            <td class="text-[#e9edef]">${formatCell(recYest, h)}</td>
+            <td class="text-[#8696a0]">${formatCell(recWeek, h)}</td>
+          </tr>
+        `;
+      }
+
+      const fmtVal = (v) => (v !== undefined && v !== null && parseNum(v) > 0 ? formatNumID(parseNum(v)) : "-");
+      const sisaKemarinToday = recToday.sisa_kemarin > 0 ? recToday.sisa_kemarin : recYest.sisa_hari_ini;
+      const sisaKemarinYest = recYest.sisa_kemarin > 0 ? recYest.sisa_kemarin : (recordsMap[shiftDateISO(yesterdayDate, -1)]?.sisa_hari_ini);
+      const sisaKemarinWeek = recWeek.sisa_kemarin > 0 ? recWeek.sisa_kemarin : (recordsMap[shiftDateISO(lastWeekDate, -1)]?.sisa_hari_ini);
+
+      rowsHTML += `
+        <tr class="rekap-summary">
+          <td class="text-left pl-2 text-[11px]">BARU</td>
+          <td class="text-[#00e6b5]">${fmtVal(recToday.baru)}</td>
+          <td>${fmtVal(recYest.baru)}</td>
+          <td class="text-[#8696a0]">${fmtVal(recWeek.baru)}</td>
+        </tr>
+        <tr class="rekap-summary">
+          <td class="text-left pl-2 text-[11px]">SISA KEMARIN</td>
+          <td class="text-[#00e6b5]">${fmtVal(sisaKemarinToday)}</td>
+          <td>${fmtVal(sisaKemarinYest)}</td>
+          <td class="text-[#8696a0]">${fmtVal(sisaKemarinWeek)}</td>
+        </tr>
+        <tr class="rekap-summary">
+          <td class="text-left pl-2 text-[11px]">SISA HARI INI</td>
+          <td class="text-[#00e6b5]">${fmtVal(recToday.sisa_hari_ini)}</td>
+          <td>${fmtVal(recYest.sisa_hari_ini)}</td>
+          <td class="text-[#8696a0]">${fmtVal(recWeek.sisa_hari_ini)}</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rowsHTML;
+
+      const alok = recToday.alokasi || {};
+      const fmtAlok = (k) => (alok[k] && parseNum(alok[k]) > 0 ? `: ${formatNumID(parseNum(alok[k]))} ancak` : ": -");
+      document.getElementById("rekTahuKuning").textContent = fmtAlok("tahu kuning");
+      document.getElementById("rekGehu").textContent = fmtAlok("gehu");
+      document.getElementById("rekTasuso").textContent = fmtAlok("tasuso");
+      document.getElementById("rekMenu").textContent = fmtAlok("menu");
+    }
+
+    function selectRekapDate(dateISO) {
+      document.getElementById("rekapDatePicker").value = dateISO;
+      renderRekapTable();
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB & EVENT LISTENERS
+    // =========================================================================
+    function switchTab(tab) {
+      const isForm = tab === "form";
+      document.getElementById("viewForm").classList.toggle("hidden", !isForm);
+      document.getElementById("viewRekap").classList.toggle("hidden", isForm);
+
+      document.getElementById("tabBtnForm").className = isForm
+        ? "py-2 rounded-lg text-xs font-semibold bg-[#00a884] text-[#0b141a]"
+        : "py-2 rounded-lg text-xs font-semibold bg-[#1f2c34] text-[#8696a0] border border-[#2a3942]";
+
+      document.getElementById("tabBtnRekap").className = !isForm
+        ? "py-2 rounded-lg text-xs font-semibold bg-[#00a884] text-[#0b141a]"
+        : "py-2 rounded-lg text-xs font-semibold bg-[#1f2c34] text-[#8696a0] border border-[#2a3942]";
+
+      if (!isForm) renderRekapTable();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadLocalCache();
+
+      const today = getTodayISO();
+      document.getElementById("inpDate").value = today;
+      document.getElementById("inpTime").value = getCurrentTimeInput();
+      document.getElementById("rekapDatePicker").value = today;
+
+      ["inpDate", "inpTime", "inpTerjual", "inpBaru", "inpPb", "inpPg", "inpKt", "inpEs", "inpKapasitas", "inpFryCustom"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", buildWhatsAppMessage);
+      });
+
+      document.querySelectorAll("[data-fry]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-fry]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          fryMode = btn.dataset.fry;
+          const labels = { none: "Dihilangkan", off: "Off", on: "On / Nyala", custom: "Kustom" };
+          document.getElementById("txtFryStatusLabel").textContent = labels[fryMode];
+          document.getElementById("inpFryCustom").classList.toggle("hidden", fryMode !== "custom");
+          buildWhatsAppMessage();
+        });
+      });
+
+      document.getElementById("btnNow").addEventListener("click", () => {
+        document.getElementById("inpDate").value = getTodayISO();
+        document.getElementById("inpTime").value = getCurrentTimeInput();
+        buildWhatsAppMessage();
+      });
+
+      document.getElementById("btnClearAlloc").addEventListener("click", () => {
+        allocations = [];
+        renderAllocations();
+        buildWhatsAppMessage();
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        ["inpTerjual", "inpBaru", "inpPb", "inpPg", "inpKt", "inpEs", "inpFryCustom"].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        allocations = [];
+        renderAllocations();
+        buildWhatsAppMessage();
+        showToast("Form di-reset");
+      });
+
+      document.getElementById("btnSaveCloud").addEventListener("click", saveReportToCloud);
+      document.getElementById("rekapDatePicker").addEventListener("change", renderRekapTable);
+
+      document.getElementById("btnCopy").addEventListener("click", async () => {
+        const msg = buildWhatsAppMessage();
+        try {
+          await navigator.clipboard.writeText(msg);
+          showToast("Pesan berhasil disalin!");
+        } catch (e) {
+          showToast("Gagal menyalin pesan");
+        }
+      });
+
+      document.getElementById("btnWa").addEventListener("click", () => {
+        const msg = buildWhatsAppMessage();
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      });
+
+      buildWhatsAppMessage();
+      renderRekapTable();
+      fetchAllCloudRecords();
+      initRealtimeSubscription();
+    });
+  </script>
+</body>
+</html>
