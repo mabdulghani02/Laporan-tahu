@@ -2,10 +2,13 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Laporan Posisi Tahu - Sari Kedele</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230b141a'/%3E%3Crect x='12' y='12' width='168' height='168' rx='32' fill='%23111b21' stroke='%2300a884' stroke-width='5'/%3E%3Cpath d='M96 40L148 68V124L96 152L44 124V68L96 40Z' fill='%2300a884' fill-opacity='0.18' stroke='%2300e6b5' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M44 68L96 96L148 68M96 96V152' fill='none' stroke='%2300e6b5' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23111b21'/%3E%3Cpath d='M96 44L144 70V122L96 148L48 122V70L96 44Z' fill='%2300a884' fill-opacity='0.2' stroke='%2300e6b5' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M48 70L96 96L144 70M96 96V148' fill='none' stroke='%2300e6b5' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#111b21" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,12 +26,14 @@
       --text-secondary: #8696a0;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
       background-color: var(--bg-main);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       margin: 0;
-      padding-bottom: 84px;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
     .card {
       background-color: var(--bg-card);
@@ -40,6 +45,7 @@
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       border-radius: 10px;
+      min-width: 0;
       transition: border-color 0.15s ease;
     }
     .input-box:focus {
@@ -50,6 +56,7 @@
       background-color: var(--bg-input);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
+      min-width: 0;
       transition: all 0.15s ease;
     }
     .pill-btn.active {
@@ -63,18 +70,20 @@
       border-radius: 12px 12px 2px 12px;
       position: relative;
       box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .rekap-table th, .rekap-table td {
       border: 1px solid #2a3942;
-      padding: 6px 4px;
+      padding: 6px 3px;
       text-align: center;
-      font-size: 13px;
+      font-size: 12px;
     }
     .rekap-table th {
       background-color: #18252d;
       color: #e9edef;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
     .rekap-table tr:nth-child(even) td {
       background-color: rgba(31, 44, 52, 0.35);
@@ -82,6 +91,10 @@
     .rekap-summary td {
       background-color: #162229 !important;
       font-weight: 700;
+    }
+    input[type="date"], input[type="time"], input[type="text"] {
+      min-width: 0;
+      max-width: 100%;
     }
     input[type="date"]::-webkit-calendar-picker-indicator,
     input[type="time"]::-webkit-calendar-picker-indicator {
@@ -92,33 +105,33 @@
 <body>
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-[#111b21]/95 backdrop-blur border-b border-[#2a3942] px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#00a884]/15 border border-[#00a884]/40 flex items-center justify-center text-[#00a884]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <header class="sticky top-0 z-30 bg-[#111b21]/95 backdrop-blur border-b border-[#2a3942] px-3 py-2.5">
+    <div class="w-full max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 shrink-0 rounded-xl bg-[#00a884]/15 border border-[#00a884]/40 flex items-center justify-center text-[#00a884]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
         </div>
-        <div>
-          <h1 class="text-sm font-bold leading-tight text-[#e9edef]">Laporan Posisi Tahu</h1>
-          <p class="text-[11px] text-[#00a884] font-medium">RM Tahu Sumedang Sari Kedele</p>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold leading-tight text-[#e9edef] truncate">Laporan Posisi Tahu</h1>
+          <p class="text-[10px] text-[#00a884] font-medium truncate">RM Tahu Sumedang Sari Kedele</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div id="syncBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#1f2c34] border border-[#2a3942] text-[#8696a0]">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="syncBadge" class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium bg-[#1f2c34] border border-[#2a3942] text-[#8696a0]">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="syncText">Menghubungkan...</span>
+          <span id="syncText">Auto-Save</span>
         </div>
-        <button id="btnReset" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#1f2c34] border border-[#2a3942] text-xs text-[#e9edef] hover:border-[#00a884]">
+        <button id="btnReset" type="button" class="px-2.5 py-1 rounded-lg bg-[#1f2c34] border border-[#2a3942] text-[11px] font-medium text-[#e9edef] hover:border-[#00a884]">
           Reset
         </button>
       </div>
     </div>
 
     <!-- Navigasi Tab -->
-    <div class="max-w-lg mx-auto grid grid-cols-2 gap-2 mt-3">
+    <div class="w-full max-w-lg mx-auto grid grid-cols-2 gap-2 mt-2.5">
       <button id="tabBtnForm" type="button" onclick="switchTab('form')" class="py-2 rounded-lg text-xs font-semibold bg-[#00a884] text-[#0b141a]">
         Input & Pesan WA
       </button>
@@ -128,117 +141,124 @@
     </div>
   </header>
 
-  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+  <main class="w-full max-w-lg mx-auto px-3 pt-3.5 space-y-3.5">
 
     <!-- ==================== TAB 1: FORM INPUT & LIVE PREVIEW ==================== -->
-    <section id="viewForm" class="space-y-4">
+    <section id="viewForm" class="space-y-3.5">
 
       <!-- Waktu & Penjualan Berjalan -->
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center justify-between">
+      <div class="card p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Waktu & Penjualan</span>
-          <button type="button" id="btnNow" class="text-[11px] px-2.5 py-1 rounded-md bg-[#00a884]/15 text-[#00e6b5] border border-[#00a884]/30 font-medium">
+          <button type="button" id="btnNow" class="text-[11px] px-2.5 py-1 rounded-md bg-[#00a884]/15 text-[#00e6b5] border border-[#00a884]/30 font-medium shrink-0">
             Update Sekarang
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="min-w-0">
             <label class="block text-[11px] text-[#8696a0] mb-1">Tanggal</label>
-            <input type="date" id="inpDate" class="input-box w-full px-3 py-2 text-sm" />
+            <input type="date" id="inpDate" class="input-box w-full px-2.5 py-2 text-xs sm:text-sm" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-[11px] text-[#8696a0] mb-1">Jam Laporan</label>
-            <input type="time" id="inpTime" class="input-box w-full px-3 py-2 text-sm" />
+            <input type="time" id="inpTime" class="input-box w-full px-2.5 py-2 text-xs sm:text-sm" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] text-[#8696a0] mb-1">Tahu Terjual (Ancak)</label>
-            <input type="text" inputmode="decimal" id="inpTerjual" placeholder="Contoh: 1,25" class="input-box w-full px-3 py-2 text-base font-bold text-[#00e6b5]" />
+        <div class="grid grid-cols-2 gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="text-[11px] text-[#8696a0]">Tahu Terjual</label>
+              <button type="button" id="btnAutoTerjual" onclick="enableAutoTerjual()" class="text-[10px] px-1.5 py-0.5 rounded bg-[#00a884]/20 text-[#00e6b5] font-semibold">
+                Auto
+              </button>
+            </div>
+            <input type="text" inputmode="decimal" id="inpTerjual" placeholder="Otomatis" class="input-box w-full px-2.5 py-2 text-sm sm:text-base font-bold text-[#00e6b5]" />
+            <p id="txtBaseInfo" class="text-[10px] text-[#8696a0] mt-1 truncate">Dasar: 8 ancak</p>
           </div>
-          <div>
-            <label class="block text-[11px] text-[#8696a0] mb-1">Tahu Baru Hari Ini (Rekap)</label>
-            <input type="text" inputmode="decimal" id="inpBaru" placeholder="Contoh: 4" class="input-box w-full px-3 py-2 text-base font-semibold" />
+          <div class="min-w-0">
+            <label class="block text-[11px] text-[#8696a0] mb-1">Tahu Baru Hari Ini</label>
+            <input type="text" inputmode="decimal" id="inpBaru" placeholder="Contoh: 4" class="input-box w-full px-2.5 py-2 text-sm sm:text-base font-semibold" />
+            <p class="text-[10px] text-[#8696a0] mt-1 truncate">Masuk baris BARU rekap</p>
           </div>
         </div>
       </div>
 
-      <!-- Posisi Tahu (Sisa Stok) -->
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Posisi Tahu (Sisa Stok)</span>
+      <!-- Posisi Tahu (Sisa Stok per Titik) -->
+      <div class="card p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Posisi Tahu (Per Titik)</span>
           <span class="text-[11px] text-[#8696a0]">0 / kosong = "-"</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="input-box p-2.5">
-            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="input-box p-2.5 min-w-0">
+            <div class="flex justify-between items-center gap-1 text-[11px] text-[#8696a0] mb-1">
               <span class="font-bold text-[#e9edef]">Pb</span>
-              <span>Pabrik</span>
+              <span class="truncate">Pabrik</span>
             </div>
-            <input type="text" inputmode="decimal" id="inpPb" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+            <input type="text" inputmode="decimal" id="inpPb" placeholder="-" class="w-full bg-transparent text-base sm:text-lg font-bold text-[#e9edef] focus:outline-none" />
           </div>
 
-          <div class="input-box p-2.5">
-            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+          <div class="input-box p-2.5 min-w-0">
+            <div class="flex justify-between items-center gap-1 text-[11px] text-[#8696a0] mb-1">
               <span class="font-bold text-[#e9edef]">Pg</span>
-              <span>Penggorengan</span>
+              <span class="truncate">Penggorengan</span>
             </div>
-            <input type="text" inputmode="decimal" id="inpPg" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+            <input type="text" inputmode="decimal" id="inpPg" placeholder="-" class="w-full bg-transparent text-base sm:text-lg font-bold text-[#e9edef] focus:outline-none" />
           </div>
 
-          <div class="input-box p-2.5">
-            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+          <div class="input-box p-2.5 min-w-0">
+            <div class="flex justify-between items-center gap-1 text-[11px] text-[#8696a0] mb-1">
               <span class="font-bold text-[#e9edef]">KT</span>
-              <span>Kotak Tahu</span>
+              <span class="truncate">Konter / Kotak Tahu</span>
             </div>
-            <input type="text" inputmode="decimal" id="inpKt" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+            <input type="text" inputmode="decimal" id="inpKt" placeholder="-" class="w-full bg-transparent text-base sm:text-lg font-bold text-[#e9edef] focus:outline-none" />
           </div>
 
-          <div class="input-box p-2.5">
-            <div class="flex justify-between text-[11px] text-[#8696a0] mb-1">
+          <div class="input-box p-2.5 min-w-0">
+            <div class="flex justify-between items-center gap-1 text-[11px] text-[#8696a0] mb-1">
               <span class="font-bold text-[#e9edef]">Es</span>
-              <span>Pendingin</span>
+              <span class="truncate">Pendingin</span>
             </div>
-            <input type="text" inputmode="decimal" id="inpEs" placeholder="-" class="w-full bg-transparent text-lg font-bold text-[#e9edef] focus:outline-none" />
+            <input type="text" inputmode="decimal" id="inpEs" placeholder="-" class="w-full bg-transparent text-base sm:text-lg font-bold text-[#e9edef] focus:outline-none" />
           </div>
         </div>
 
-        <div class="pt-2 border-t border-[#2a3942] flex items-center justify-between">
-          <div>
-            <span class="block text-[11px] text-[#8696a0]">Total Sisa Ancak</span>
-            <span id="txtTotalSisa" class="text-xl font-extrabold text-[#00e6b5]">0</span>
+        <div class="pt-2 border-t border-[#2a3942] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="block text-[11px] text-[#8696a0]">Total Sisa Titik</span>
+            <span id="txtTotalSisa" class="text-lg sm:text-xl font-extrabold text-[#00e6b5]">0</span>
           </div>
-          <div class="text-right">
-            <span class="block text-[11px] text-[#8696a0] mb-1">Total Akumulasi (/8)</span>
-            <div class="inline-flex items-center gap-1 input-box px-2.5 py-1">
-              <span id="txtTotalSisaSmall" class="text-sm font-bold text-[#e9edef]">0</span>
-              <span class="text-[#8696a0] text-sm">/</span>
-              <input type="text" inputmode="decimal" id="inpKapasitas" value="8" class="w-9 bg-transparent text-sm font-bold text-center text-[#00e6b5] focus:outline-none" />
+          <div class="text-right shrink-0">
+            <span class="block text-[11px] text-[#8696a0] mb-1">Total Akumulasi</span>
+            <div class="inline-flex items-center gap-1 input-box px-2 py-1">
+              <span id="txtTotalSisaSmall" class="text-xs sm:text-sm font-bold text-[#e9edef]">0</span>
+              <span class="text-[#8696a0] text-xs sm:text-sm">/</span>
+              <input type="text" inputmode="decimal" id="inpKapasitas" value="8" class="w-10 bg-transparent text-xs sm:text-sm font-bold text-center text-[#00e6b5] focus:outline-none" />
             </div>
           </div>
         </div>
       </div>
 
       <!-- Status Penggorengan -->
-      <div class="card p-4 space-y-2.5">
+      <div class="card p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Status Penggorengan</span>
           <span id="txtFryStatusLabel" class="text-[11px] text-[#8696a0]">Off</span>
         </div>
-        <div class="grid grid-cols-4 gap-2">
-          <button type="button" data-fry="none" class="pill-btn py-2 rounded-lg text-xs">Hilangkan</button>
-          <button type="button" data-fry="off" class="pill-btn active py-2 rounded-lg text-xs">Off</button>
-          <button type="button" data-fry="on" class="pill-btn py-2 rounded-lg text-xs">On / Nyala</button>
-          <button type="button" data-fry="custom" class="pill-btn py-2 rounded-lg text-xs">Kustom</button>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button type="button" data-fry="none" class="pill-btn py-2 px-2 rounded-lg text-xs">Hilangkan</button>
+          <button type="button" data-fry="off" class="pill-btn active py-2 px-2 rounded-lg text-xs">Off</button>
+          <button type="button" data-fry="on" class="pill-btn py-2 px-2 rounded-lg text-xs">On / Nyala</button>
+          <button type="button" data-fry="custom" class="pill-btn py-2 px-2 rounded-lg text-xs">Kustom</button>
         </div>
         <input type="text" id="inpFryCustom" placeholder="Tulis status penggorengan..." class="hidden input-box w-full px-3 py-2 text-xs mt-2" />
       </div>
 
       <!-- Catatan Pembuatan / Alokasi -->
-      <div class="card p-4 space-y-3">
+      <div class="card p-3.5 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Catatan Pembuatan / Alokasi</span>
           <button type="button" id="btnClearAlloc" class="text-[11px] text-rose-400 hover:underline">Hapus Semua</button>
@@ -254,45 +274,79 @@
         <div id="allocContainer" class="space-y-2"></div>
       </div>
 
+      <!-- Foto Lampiran Laporan -->
+      <div class="card p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Foto Lampiran Laporan</span>
+          <button type="button" id="btnRemovePhoto" onclick="clearPhoto()" class="hidden text-[11px] text-rose-400 hover:underline">Hapus Foto</button>
+        </div>
+
+        <input type="file" id="inpCamera" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(this)" />
+        <input type="file" id="inpGallery" accept="image/*" class="hidden" onchange="handlePhotoSelected(this)" />
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="document.getElementById('inpCamera').click()" class="py-2 px-2.5 rounded-xl bg-[#00a884]/15 border border-[#00a884]/40 text-xs font-semibold text-[#00e6b5] flex items-center justify-center gap-1.5">
+            <span>Potret Kamera</span>
+          </button>
+          <button type="button" onclick="document.getElementById('inpGallery').click()" class="py-2 px-2.5 rounded-xl bg-[#1f2c34] border border-[#2a3942] text-xs font-semibold text-[#e9edef] flex items-center justify-center gap-1.5">
+            <span>Pilih Galeri</span>
+          </button>
+        </div>
+
+        <div id="photoPreviewWrap" class="hidden space-y-2">
+          <img id="photoPreviewImg" src="" alt="Preview Foto Laporan" class="w-full max-h-60 object-cover rounded-xl border border-[#2a3942]" />
+          <div class="flex items-center justify-between gap-2 text-[11px] text-[#8696a0]">
+            <span id="photoMetaText" class="truncate">Foto siap disertakan</span>
+            <button type="button" onclick="downloadPhoto()" class="text-[#00e6b5] font-semibold hover:underline shrink-0">Simpan File Foto</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Live Preview Pesan WhatsApp -->
-      <div class="card p-4 space-y-3">
+      <div class="card p-3.5 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#00a884]"></span>
             <span class="text-xs font-bold uppercase tracking-wider text-[#e9edef]">Live Preview Pesan WhatsApp</span>
           </div>
-          <span class="text-[11px] text-[#8696a0]">Siap kirim</span>
+          <span class="text-[11px] text-[#8696a0]">Auto-save</span>
         </div>
 
-        <div class="bg-[#0b141a] p-3 rounded-xl border border-[#2a3942]">
-          <div class="wa-bubble p-3 text-[13.5px] leading-relaxed text-[#e9edef] whitespace-pre-wrap font-normal" id="previewBox"></div>
+        <div class="bg-[#0b141a] p-2.5 rounded-xl border border-[#2a3942]">
+          <div class="wa-bubble p-3 text-[13px] leading-relaxed text-[#e9edef] whitespace-pre-wrap font-normal space-y-2">
+            <img id="bubblePhotoImg" src="" alt="" class="hidden w-full max-h-48 object-cover rounded-lg border border-white/10" />
+            <div id="previewBox"></div>
+          </div>
         </div>
+        <p class="text-[11px] text-[#8696a0]">
+          Data tersimpan otomatis saat diisi. Jika foto terpasang, teks otomatis tersalin saat tombol Kirim WhatsApp ditekan agar tinggal ditempel (paste) bersama foto.
+        </p>
 
         <button type="button" id="btnSaveCloud" class="w-full py-2.5 rounded-xl bg-[#00a884]/20 border border-[#00a884] text-[#00e6b5] text-xs font-bold hover:bg-[#00a884]/30 transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
-          <span>Simpan & Sinkronkan ke Semua Perangkat</span>
+          <span>Sinkronkan Sekarang ke Semua Perangkat</span>
         </button>
       </div>
     </section>
 
     <!-- ==================== TAB 2: REKAP PENJUALAN PERJAM ==================== -->
-    <section id="viewRekap" class="hidden space-y-4">
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold tracking-wide text-[#e9edef]">REKAP PENJUALAN PERJAM</h2>
-            <p class="text-[11px] text-[#00a884] font-semibold">TAHU SUMEDANG SARI KEDELE</p>
+    <section id="viewRekap" class="hidden space-y-3.5">
+      <div class="card p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm font-bold tracking-wide text-[#e9edef] truncate">REKAP PENJUALAN PERJAM</h2>
+            <p class="text-[11px] text-[#00a884] font-semibold truncate">TAHU SUMEDANG SARI KEDELE</p>
           </div>
-          <button type="button" onclick="fetchAllCloudRecords()" class="px-2.5 py-1.5 rounded-lg bg-[#1f2c34] border border-[#2a3942] text-[11px] text-[#00e6b5]">
+          <button type="button" onclick="fetchAllCloudRecords()" class="px-2.5 py-1.5 rounded-lg bg-[#1f2c34] border border-[#2a3942] text-[11px] text-[#00e6b5] shrink-0">
             Refresh Cloud
           </button>
         </div>
 
         <div class="flex items-center gap-2">
-          <label class="text-xs text-[#8696a0] whitespace-nowrap">HARI / TANGGAL :</label>
-          <input type="date" id="rekapDatePicker" class="input-box flex-1 px-3 py-1.5 text-xs font-semibold" />
+          <label class="text-[11px] text-[#8696a0] whitespace-nowrap">HARI / TANGGAL :</label>
+          <input type="date" id="rekapDatePicker" class="input-box flex-1 px-2.5 py-1.5 text-xs font-semibold" />
         </div>
         <p id="rekapDateFullText" class="text-xs font-bold text-[#00e6b5]"></p>
 
@@ -300,11 +354,11 @@
         <div id="savedDatesChips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
 
         <!-- Tabel Kertas Rekap Fisik -->
-        <div class="overflow-x-auto rounded-lg border border-[#2a3942]">
+        <div class="w-full overflow-x-auto rounded-lg border border-[#2a3942]">
           <table class="rekap-table w-full border-collapse">
             <thead>
               <tr>
-                <th class="w-16">JAM</th>
+                <th class="w-12">JAM</th>
                 <th>HARI INI</th>
                 <th>KEMARIN</th>
                 <th>MINGGU LALU</th>
@@ -339,19 +393,19 @@
   </main>
 
   <!-- Bottom Action Bar -->
-  <div class="fixed bottom-0 inset-x-0 z-30 bg-[#111b21]/95 backdrop-blur border-t border-[#2a3942] px-4 py-3">
-    <div class="max-w-lg mx-auto grid grid-cols-2 gap-3">
-      <button type="button" id="btnCopy" class="py-2.5 px-4 rounded-xl bg-[#1f2c34] border border-[#2a3942] text-sm font-semibold text-[#e9edef] flex items-center justify-center gap-2 active:scale-[0.99]">
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-[#111b21]/95 backdrop-blur border-t border-[#2a3942] px-3 py-2.5" style="padding-bottom: calc(10px + env(safe-area-inset-bottom));">
+    <div class="w-full max-w-lg mx-auto grid grid-cols-2 gap-2.5">
+      <button type="button" id="btnCopy" class="py-2.5 px-3 rounded-xl bg-[#1f2c34] border border-[#2a3942] text-xs sm:text-sm font-semibold text-[#e9edef] flex items-center justify-center gap-1.5 active:scale-[0.99]">
         <span>Salin Pesan</span>
       </button>
-      <button type="button" id="btnWa" class="py-2.5 px-4 rounded-xl bg-[#00a884] hover:bg-[#008f70] text-sm font-bold text-[#0b141a] flex items-center justify-center gap-2 active:scale-[0.99]">
+      <button type="button" id="btnWa" class="py-2.5 px-3 rounded-xl bg-[#00a884] hover:bg-[#008f70] text-xs sm:text-sm font-bold text-[#0b141a] flex items-center justify-center gap-1.5 active:scale-[0.99]">
         <span>Kirim WhatsApp</span>
       </button>
     </div>
   </div>
 
   <!-- Toast Notifikasi -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#00a884] text-[#0b141a] text-xs font-bold shadow-lg"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#00a884] text-[#0b141a] text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
 
   <script>
     // =========================================================================
@@ -382,6 +436,10 @@
     let fryMode = "off"; // 'none' | 'off' | 'on' | 'custom'
     let allocations = []; // [{ id, name, qty }]
     let recordsMap = {}; // { 'YYYY-MM-DD': { ... } }
+    let photoDataUrl = "";
+    let photoFileName = "";
+    let autoTerjualEnabled = true;
+    let autoSaveTimer = null;
 
     // =========================================================================
     // HELPER FORMAT ANGKA & TANGGAL
@@ -440,7 +498,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
     function setSyncStatus(state, text) {
@@ -454,9 +512,149 @@
     }
 
     // =========================================================================
+    // HITUNG TERJUAL OTOMATIS DARI SISA TITIK (Pb, Pg, KT, Es)
+    // =========================================================================
+    function computeBaselineStock(dateISO, kapasitas, baruInputVal) {
+      const existing = recordsMap[dateISO];
+      if (existing) {
+        if (baruInputVal !== "") {
+          const prevBaru = parseNum(existing.baru);
+          const newBaru = parseNum(baruInputVal);
+          const prevBase = parseNum(existing.sisa_kemarin) + prevBaru;
+          if (prevBase > 0) return prevBase + (newBaru - prevBaru);
+          return newBaru + parseNum(existing.sisa_kemarin);
+        }
+        const totalExisting = parseNum(existing.sisa_kemarin) + parseNum(existing.baru);
+        if (totalExisting > 0) return totalExisting;
+        if (parseNum(existing.sisa_hari_ini) > 0) return parseNum(existing.sisa_hari_ini);
+      }
+
+      const yesterdayISO = shiftDateISO(dateISO, -1);
+      const yestRec = recordsMap[yesterdayISO];
+      const baruNum = parseNum(baruInputVal);
+
+      if (yestRec && parseNum(yestRec.sisa_hari_ini) > 0) {
+        const yestSisa = parseNum(yestRec.sisa_hari_ini);
+        return baruNum > 0 ? yestSisa + baruNum : Math.max(yestSisa, kapasitas);
+      }
+
+      if (baruNum > 0) return baruNum;
+      return kapasitas;
+    }
+
+    function enableAutoTerjual() {
+      autoTerjualEnabled = true;
+      updateFormCalculations(true);
+      scheduleAutoSave();
+      showToast("Terjual diatur otomatis");
+    }
+
+    function updateFormCalculations(forceTerjual = false) {
+      const dateISO = document.getElementById("inpDate").value || getTodayISO();
+      const pb = parseNum(document.getElementById("inpPb").value);
+      const pg = parseNum(document.getElementById("inpPg").value);
+      const kt = parseNum(document.getElementById("inpKt").value);
+      const es = parseNum(document.getElementById("inpEs").value);
+      const totalSisa = pb + pg + kt + es;
+
+      const kapasitasRaw = document.getElementById("inpKapasitas").value.trim();
+      const kapasitas = kapasitasRaw !== "" ? parseNum(kapasitasRaw) : 8;
+      const baruRaw = document.getElementById("inpBaru").value.trim();
+
+      const baseline = computeBaselineStock(dateISO, kapasitas || 8, baruRaw);
+      const hasAnyStockInput =
+        document.getElementById("inpPb").value.trim() !== "" ||
+        document.getElementById("inpPg").value.trim() !== "" ||
+        document.getElementById("inpKt").value.trim() !== "" ||
+        document.getElementById("inpEs").value.trim() !== "" ||
+        baruRaw !== "";
+
+      if (autoTerjualEnabled || forceTerjual) {
+        const terjualOtomatis = hasAnyStockInput ? Math.max(0, baseline - totalSisa) : 0;
+        document.getElementById("inpTerjual").value = hasAnyStockInput ? formatNumID(terjualOtomatis) : "";
+      }
+
+      document.getElementById("txtBaseInfo").textContent = `Dasar: ${formatNumID(baseline)} ancak (Sisa: ${formatNumID(totalSisa)})`;
+      document.getElementById("txtTotalSisa").textContent = formatNumID(totalSisa);
+      document.getElementById("txtTotalSisaSmall").textContent = formatNumID(totalSisa);
+    }
+
+    // =========================================================================
+    // FOTO LAMPIRAN KAMERA / GALERI
+    // =========================================================================
+    function handlePhotoSelected(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      photoFileName = file.name || `laporan-tahu-${getTodayISO()}.jpg`;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          photoDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          renderPhotoPreview();
+          showToast("Foto laporan terpasang");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      inputEl.value = "";
+    }
+
+    function renderPhotoPreview() {
+      const hasPhoto = Boolean(photoDataUrl);
+      document.getElementById("photoPreviewWrap").classList.toggle("hidden", !hasPhoto);
+      document.getElementById("btnRemovePhoto").classList.toggle("hidden", !hasPhoto);
+
+      const previewImg = document.getElementById("photoPreviewImg");
+      const bubbleImg = document.getElementById("bubblePhotoImg");
+      const metaText = document.getElementById("photoMetaText");
+
+      if (hasPhoto) {
+        previewImg.src = photoDataUrl;
+        bubbleImg.src = photoDataUrl;
+        bubbleImg.classList.remove("hidden");
+        metaText.textContent = `Lampiran: ${photoFileName}`;
+      } else {
+        previewImg.src = "";
+        bubbleImg.src = "";
+        bubbleImg.classList.add("hidden");
+      }
+    }
+
+    function clearPhoto() {
+      photoDataUrl = "";
+      photoFileName = "";
+      renderPhotoPreview();
+      showToast("Foto dihapus");
+    }
+
+    function downloadPhoto() {
+      if (!photoDataUrl) return;
+      const a = document.createElement("a");
+      a.href = photoDataUrl;
+      a.download = photoFileName.endsWith(".jpg") || photoFileName.endsWith(".jpeg") ? photoFileName : `${photoFileName}.jpg`;
+      a.click();
+    }
+
+    // =========================================================================
     // KALKULASI & RENDER LIVE PREVIEW PESAN WA
     // =========================================================================
     function buildWhatsAppMessage() {
+      updateFormCalculations(false);
+
       const dateISO = document.getElementById("inpDate").value || getTodayISO();
       const timeRaw = document.getElementById("inpTime").value || getCurrentTimeInput();
       const jamTitik = timeRaw.replace(":", ".");
@@ -469,9 +667,6 @@
 
       const totalSisa = pb + pg + kt + es;
       const kapasitas = parseNum(document.getElementById("inpKapasitas").value) || 8;
-
-      document.getElementById("txtTotalSisa").textContent = formatNumID(totalSisa);
-      document.getElementById("txtTotalSisaSmall").textContent = formatNumID(totalSisa);
 
       const lines = [
         formatTanggalIndo(dateISO),
@@ -524,12 +719,14 @@
       });
       renderAllocations();
       buildWhatsAppMessage();
+      scheduleAutoSave();
     }
 
     function removeAllocationRow(id) {
       allocations = allocations.filter((a) => a.id !== id);
       renderAllocations();
       buildWhatsAppMessage();
+      scheduleAutoSave();
     }
 
     function renderAllocations() {
@@ -537,17 +734,17 @@
       container.innerHTML = "";
       allocations.forEach((item) => {
         const row = document.createElement("div");
-        row.className = "flex items-center gap-2";
+        row.className = "flex items-center gap-1.5 min-w-0";
         row.innerHTML = `
-          <span class="text-xs text-[#00a884] font-bold whitespace-nowrap">*) dibuat</span>
-          <input type="text" value="${item.name}" placeholder="nama item"
-            class="input-box flex-1 px-2.5 py-1.5 text-xs"
+          <span class="text-[11px] text-[#00a884] font-bold whitespace-nowrap shrink-0">*) dibuat</span>
+          <input type="text" value="${item.name}" placeholder="item"
+            class="input-box flex-1 min-w-0 px-2 py-1.5 text-xs"
             oninput="updateAllocField(${item.id}, 'name', this.value)" />
           <input type="text" inputmode="decimal" value="${item.qty}" placeholder="0"
-            class="input-box w-16 px-2 py-1.5 text-xs text-center font-bold text-[#00e6b5]"
+            class="input-box w-14 shrink-0 px-1.5 py-1.5 text-xs text-center font-bold text-[#00e6b5]"
             oninput="updateAllocField(${item.id}, 'qty', this.value)" />
-          <span class="text-xs text-[#8696a0]">ancak</span>
-          <button type="button" onclick="removeAllocationRow(${item.id})" class="px-2 py-1 text-rose-400 text-xs font-bold">✕</button>
+          <span class="text-[11px] text-[#8696a0] shrink-0">ancak</span>
+          <button type="button" onclick="removeAllocationRow(${item.id})" class="px-1.5 py-1 text-rose-400 text-xs font-bold shrink-0">✕</button>
         `;
         container.appendChild(row);
       });
@@ -558,11 +755,12 @@
       if (target) {
         target[field] = val;
         buildWhatsAppMessage();
+        scheduleAutoSave();
       }
     }
 
     // =========================================================================
-    // SINKRONISASI SUPABASE & CACHE LOKAL
+    // PENYIMPANAN OTOMATIS (LOKAL + SUPABASE CLOUD)
     // =========================================================================
     function loadLocalCache() {
       try {
@@ -579,9 +777,19 @@
       } catch (e) {}
     }
 
+    function scheduleAutoSave() {
+      clearTimeout(autoSaveTimer);
+      setSyncStatus("syncing", "Menyimpan...");
+      autoSaveTimer = setTimeout(() => {
+        saveReportToCloud(true);
+      }, 650);
+    }
+
     async function fetchAllCloudRecords() {
       if (!supabaseClient) {
         setSyncStatus("offline", "Mode Lokal");
+        updateFormCalculations(false);
+        buildWhatsAppMessage();
         renderRekapTable();
         return;
       }
@@ -604,12 +812,14 @@
           recordsMap[row.tanggal] = row;
         });
         saveLocalCache();
-        setSyncStatus("online", "Tersinkron Cloud");
+        setSyncStatus("online", "Tersinkron");
+        updateFormCalculations(false);
+        buildWhatsAppMessage();
         renderRekapTable();
       }
     }
 
-    async function saveReportToCloud() {
+    async function saveReportToCloud(isSilentAutoSave = false) {
       const dateISO = document.getElementById("inpDate").value || getTodayISO();
       const timeRaw = document.getElementById("inpTime").value || getCurrentTimeInput();
       const hourInt = parseInt(timeRaw.split(":")[0], 10);
@@ -670,7 +880,7 @@
       renderRekapTable();
 
       if (!supabaseClient) {
-        showToast("Tersimpan lokal");
+        if (!isSilentAutoSave) showToast("Tersimpan otomatis di perangkat");
         return;
       }
 
@@ -681,11 +891,11 @@
 
       if (error) {
         console.error("Supabase upsert error:", error);
-        setSyncStatus("offline", "Gagal Simpan Cloud");
-        showToast("Gagal sinkron ke Supabase: " + error.message);
+        setSyncStatus("offline", "Lokal (Cek RLS)");
+        if (!isSilentAutoSave) showToast("Tersimpan lokal (Cek RLS/Tabel Supabase)");
       } else {
-        setSyncStatus("online", "Tersinkron Cloud");
-        showToast("Berhasil disimpan & sinkron semua perangkat!");
+        setSyncStatus("online", "Tersinkron");
+        if (!isSilentAutoSave) showToast("Tersinkron ke semua perangkat!");
       }
     }
 
@@ -701,7 +911,7 @@
               recordsMap[payload.new.tanggal] = payload.new;
               saveLocalCache();
               renderRekapTable();
-              setSyncStatus("online", "Update Real-time");
+              setSyncStatus("online", "Real-time");
             }
           }
         )
@@ -758,19 +968,19 @@
 
       rowsHTML += `
         <tr class="rekap-summary">
-          <td class="text-left pl-2 text-[11px]">BARU</td>
+          <td class="text-left pl-1.5 text-[10px]">BARU</td>
           <td class="text-[#00e6b5]">${fmtVal(recToday.baru)}</td>
           <td>${fmtVal(recYest.baru)}</td>
           <td class="text-[#8696a0]">${fmtVal(recWeek.baru)}</td>
         </tr>
         <tr class="rekap-summary">
-          <td class="text-left pl-2 text-[11px]">SISA KEMARIN</td>
+          <td class="text-left pl-1.5 text-[10px]">SISA KMRN</td>
           <td class="text-[#00e6b5]">${fmtVal(sisaKemarinToday)}</td>
           <td>${fmtVal(sisaKemarinYest)}</td>
           <td class="text-[#8696a0]">${fmtVal(sisaKemarinWeek)}</td>
         </tr>
         <tr class="rekap-summary">
-          <td class="text-left pl-2 text-[11px]">SISA HARI INI</td>
+          <td class="text-left pl-1.5 text-[10px]">SISA HARI INI</td>
           <td class="text-[#00e6b5]">${fmtVal(recToday.sisa_hari_ini)}</td>
           <td>${fmtVal(recYest.sisa_hari_ini)}</td>
           <td class="text-[#8696a0]">${fmtVal(recWeek.sisa_hari_ini)}</td>
@@ -819,8 +1029,17 @@
       document.getElementById("inpTime").value = getCurrentTimeInput();
       document.getElementById("rekapDatePicker").value = today;
 
-      ["inpDate", "inpTime", "inpTerjual", "inpBaru", "inpPb", "inpPg", "inpKt", "inpEs", "inpKapasitas", "inpFryCustom"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", buildWhatsAppMessage);
+      document.getElementById("inpTerjual").addEventListener("input", () => {
+        autoTerjualEnabled = false;
+        buildWhatsAppMessage();
+        scheduleAutoSave();
+      });
+
+      ["inpDate", "inpTime", "inpBaru", "inpPb", "inpPg", "inpKt", "inpEs", "inpKapasitas", "inpFryCustom"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          buildWhatsAppMessage();
+          scheduleAutoSave();
+        });
       });
 
       document.querySelectorAll("[data-fry]").forEach((btn) => {
@@ -832,6 +1051,7 @@
           document.getElementById("txtFryStatusLabel").textContent = labels[fryMode];
           document.getElementById("inpFryCustom").classList.toggle("hidden", fryMode !== "custom");
           buildWhatsAppMessage();
+          scheduleAutoSave();
         });
       });
 
@@ -839,25 +1059,31 @@
         document.getElementById("inpDate").value = getTodayISO();
         document.getElementById("inpTime").value = getCurrentTimeInput();
         buildWhatsAppMessage();
+        scheduleAutoSave();
       });
 
       document.getElementById("btnClearAlloc").addEventListener("click", () => {
         allocations = [];
         renderAllocations();
         buildWhatsAppMessage();
+        scheduleAutoSave();
       });
 
       document.getElementById("btnReset").addEventListener("click", () => {
         ["inpTerjual", "inpBaru", "inpPb", "inpPg", "inpKt", "inpEs", "inpFryCustom"].forEach((id) => {
           document.getElementById(id).value = "";
         });
+        autoTerjualEnabled = true;
         allocations = [];
         renderAllocations();
+        photoDataUrl = "";
+        photoFileName = "";
+        renderPhotoPreview();
         buildWhatsAppMessage();
         showToast("Form di-reset");
       });
 
-      document.getElementById("btnSaveCloud").addEventListener("click", saveReportToCloud);
+      document.getElementById("btnSaveCloud").addEventListener("click", () => saveReportToCloud(false));
       document.getElementById("rekapDatePicker").addEventListener("change", renderRekapTable);
 
       document.getElementById("btnCopy").addEventListener("click", async () => {
@@ -870,8 +1096,19 @@
         }
       });
 
-      document.getElementById("btnWa").addEventListener("click", () => {
+      document.getElementById("btnWa").addEventListener("click", async () => {
+        await saveReportToCloud(true);
         const msg = buildWhatsAppMessage();
+        if (photoDataUrl) {
+          try {
+            await navigator.clipboard.writeText(msg);
+          } catch (e) {}
+          showToast("Teks disalin! Lampirkan foto di chat WA lalu paste.");
+          setTimeout(() => {
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+          }, 450);
+          return;
+        }
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
       });
 
