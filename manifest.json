@@ -1,0 +1,26 @@
+{
+  "name": "Laporan Posisi Tahu - Sari Kedele",
+  "short_name": "Posisi Tahu",
+  "description": "Aplikasi pembuat pesan posisi tahu dan rekap penjualan perjam RM Tahu Sumedang Sari Kedele.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b141a",
+  "theme_color": "#111b21",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%23111b21'/%3E%3Crect x='14' y='14' width='164' height='164' rx='28' fill='none' stroke='%2300a884' stroke-width='6'/%3E%3Cpath d='M96 42L146 68V124L96 150L46 124V68L96 42Z' fill='none' stroke='%2300e6b5' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M46 68L96 94L146 68M96 94V150' fill='none' stroke='%2300e6b5' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23111b21'/%3E%3Crect x='36' y='36' width='440' height='440' rx='72' fill='none' stroke='%2300a884' stroke-width='14'/%3E%3Cpath d='M256 112L380 180V332L256 400L132 332V180L256 112Z' fill='none' stroke='%2300e6b5' stroke-width='20' stroke-linejoin='round'/%3E%3Cpath d='M132 180L256 248L380 180M256 248V400' fill='none' stroke='%2300e6b5' stroke-width='20' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
