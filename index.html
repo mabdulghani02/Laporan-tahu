@@ -120,10 +120,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <div id="syncBadge" class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium bg-[#1f2c34] border border-[#2a3942] text-[#8696a0]">
+        <button type="button" onclick="fetchAllCloudRecords()" id="syncBadge" class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium bg-[#1f2c34] border border-[#2a3942] text-[#8696a0]">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="syncText">Auto-Save</span>
-        </div>
+        </button>
         <button id="btnReset" type="button" class="px-2.5 py-1 rounded-lg bg-[#1f2c34] border border-[#2a3942] text-[11px] font-medium text-[#e9edef] hover:border-[#00a884]">
           Reset
         </button>
@@ -228,8 +228,9 @@
 
         <div class="pt-2 border-t border-[#2a3942] flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <span class="block text-[11px] text-[#8696a0]">Total Sisa Titik</span>
+            <span class="block text-[11px] text-[#8696a0]">Sisa Efektif (Setelah Alokasi)</span>
             <span id="txtTotalSisa" class="text-lg sm:text-xl font-extrabold text-[#00e6b5]">0</span>
+            <span id="txtAlokDeductInfo" class="block text-[10px] text-amber-300">Titik: 0 • Alokasi: 0</span>
           </div>
           <div class="text-right shrink-0">
             <span class="block text-[11px] text-[#8696a0] mb-1">Total Akumulasi</span>
@@ -263,7 +264,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-[#00a884]">Catatan Pembuatan / Alokasi</span>
           <button type="button" id="btnClearAlloc" class="text-[11px] text-rose-400 hover:underline">Hapus Semua</button>
         </div>
-        <p class="text-[11px] text-[#8696a0]">Ketuk untuk menambah item dibuat (muncul jika diisi &gt; 0):</p>
+        <p class="text-[11px] text-[#8696a0]">Jumlah dibuat (&gt; 0) otomatis mengurangi stok/jumlah tahu yang ada:</p>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" onclick="addAllocationRow('tahu kuning')" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">+ tahu kuning</button>
           <button type="button" onclick="addAllocationRow('tasuso')" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">+ tasuso</button>
@@ -319,7 +320,7 @@
           </div>
         </div>
         <p class="text-[11px] text-[#8696a0]">
-          Data tersimpan otomatis saat diisi. Jika foto terpasang, teks otomatis tersalin saat tombol Kirim WhatsApp ditekan agar tinggal ditempel (paste) bersama foto.
+          Draft tersimpan otomatis di perangkat dan disinkronkan ke Supabase agar tetap ada saat dibuka kembali atau di device lain.
         </p>
 
         <button type="button" id="btnSaveCloud" class="w-full py-2.5 rounded-xl bg-[#00a884]/20 border border-[#00a884] text-[#00e6b5] text-xs font-bold hover:bg-[#00a884]/30 transition flex items-center justify-center gap-2">
@@ -432,6 +433,7 @@
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
     const LOCAL_CACHE_KEY = "sari_kedele_rekap_cache_v1";
+    const FORM_DRAFT_KEY = "sari_kedele_form_draft_v1";
 
     let fryMode = "off"; // 'none' | 'off' | 'on' | 'custom'
     let allocations = []; // [{ id, name, qty }]
@@ -512,8 +514,86 @@
     }
 
     // =========================================================================
-    // HITUNG TERJUAL OTOMATIS DARI SISA TITIK (Pb, Pg, KT, Es)
+    // SIMPAN & PULIHKAN DRAFT FORM SAAT APLIKASI DIBUKA ULANG
     // =========================================================================
+    function saveFormDraft() {
+      try {
+        const draft = {
+          date: document.getElementById("inpDate").value,
+          time: document.getElementById("inpTime").value,
+          terjual: document.getElementById("inpTerjual").value,
+          baru: document.getElementById("inpBaru").value,
+          pb: document.getElementById("inpPb").value,
+          pg: document.getElementById("inpPg").value,
+          kt: document.getElementById("inpKt").value,
+          es: document.getElementById("inpEs").value,
+          kapasitas: document.getElementById("inpKapasitas").value,
+          fryMode,
+          fryCustom: document.getElementById("inpFryCustom").value,
+          allocations,
+          autoTerjualEnabled
+        };
+        localStorage.setItem(FORM_DRAFT_KEY, JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    function restoreFormDraft() {
+      const today = getTodayISO();
+      document.getElementById("inpDate").value = today;
+      document.getElementById("inpTime").value = getCurrentTimeInput();
+      document.getElementById("rekapDatePicker").value = today;
+
+      try {
+        const raw = localStorage.getItem(FORM_DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+
+        if (d.date) document.getElementById("inpDate").value = d.date;
+        if (d.time) document.getElementById("inpTime").value = d.time;
+        if (d.baru !== undefined) document.getElementById("inpBaru").value = d.baru;
+        if (d.pb !== undefined) document.getElementById("inpPb").value = d.pb;
+        if (d.pg !== undefined) document.getElementById("inpPg").value = d.pg;
+        if (d.kt !== undefined) document.getElementById("inpKt").value = d.kt;
+        if (d.es !== undefined) document.getElementById("inpEs").value = d.es;
+        if (d.kapasitas !== undefined && d.kapasitas !== "") {
+          document.getElementById("inpKapasitas").value = d.kapasitas;
+        }
+        if (d.fryCustom !== undefined) document.getElementById("inpFryCustom").value = d.fryCustom;
+        if (typeof d.autoTerjualEnabled === "boolean") {
+          autoTerjualEnabled = d.autoTerjualEnabled;
+        }
+        if (d.terjual !== undefined && !autoTerjualEnabled) {
+          document.getElementById("inpTerjual").value = d.terjual;
+        }
+
+        if (d.fryMode) {
+          fryMode = d.fryMode;
+          document.querySelectorAll("[data-fry]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.fry === fryMode);
+          });
+          const labels = { none: "Dihilangkan", off: "Off", on: "On / Nyala", custom: "Kustom" };
+          document.getElementById("txtFryStatusLabel").textContent = labels[fryMode] || "Off";
+          document.getElementById("inpFryCustom").classList.toggle("hidden", fryMode !== "custom");
+        }
+
+        if (Array.isArray(d.allocations)) {
+          allocations = d.allocations;
+          renderAllocations();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // HITUNG ALOKASI, SISA EFEKTIF & TERJUAL OTOMATIS
+    // =========================================================================
+    function getTotalAllocatedQty() {
+      return allocations.reduce((sum, item) => {
+        const name = (item.name || "").trim();
+        const qty = parseNum(item.qty);
+        return name && qty > 0 ? sum + qty : sum;
+      }, 0);
+    }
+
     function computeBaselineStock(dateISO, kapasitas, baruInputVal) {
       const existing = recordsMap[dateISO];
       if (existing) {
@@ -545,6 +625,7 @@
     function enableAutoTerjual() {
       autoTerjualEnabled = true;
       updateFormCalculations(true);
+      saveFormDraft();
       scheduleAutoSave();
       showToast("Terjual diatur otomatis");
     }
@@ -555,7 +636,9 @@
       const pg = parseNum(document.getElementById("inpPg").value);
       const kt = parseNum(document.getElementById("inpKt").value);
       const es = parseNum(document.getElementById("inpEs").value);
-      const totalSisa = pb + pg + kt + es;
+      const totalTitik = pb + pg + kt + es;
+      const totalAlokasi = getTotalAllocatedQty();
+      const sisaEfektif = Math.max(0, totalTitik - totalAlokasi);
 
       const kapasitasRaw = document.getElementById("inpKapasitas").value.trim();
       const kapasitas = kapasitasRaw !== "" ? parseNum(kapasitasRaw) : 8;
@@ -567,16 +650,20 @@
         document.getElementById("inpPg").value.trim() !== "" ||
         document.getElementById("inpKt").value.trim() !== "" ||
         document.getElementById("inpEs").value.trim() !== "" ||
-        baruRaw !== "";
+        baruRaw !== "" ||
+        totalAlokasi > 0;
 
       if (autoTerjualEnabled || forceTerjual) {
-        const terjualOtomatis = hasAnyStockInput ? Math.max(0, baseline - totalSisa) : 0;
+        const terjualOtomatis = hasAnyStockInput
+          ? Math.max(0, baseline - totalTitik - totalAlokasi)
+          : 0;
         document.getElementById("inpTerjual").value = hasAnyStockInput ? formatNumID(terjualOtomatis) : "";
       }
 
-      document.getElementById("txtBaseInfo").textContent = `Dasar: ${formatNumID(baseline)} ancak (Sisa: ${formatNumID(totalSisa)})`;
-      document.getElementById("txtTotalSisa").textContent = formatNumID(totalSisa);
-      document.getElementById("txtTotalSisaSmall").textContent = formatNumID(totalSisa);
+      document.getElementById("txtBaseInfo").textContent = `Dasar: ${formatNumID(baseline)} ancak • Terpakai: ${formatNumID(totalTitik + totalAlokasi)}`;
+      document.getElementById("txtTotalSisa").textContent = formatNumID(sisaEfektif);
+      document.getElementById("txtTotalSisaSmall").textContent = formatNumID(sisaEfektif);
+      document.getElementById("txtAlokDeductInfo").textContent = `Titik: ${formatNumID(totalTitik)} • Alokasi: -${formatNumID(totalAlokasi)}`;
     }
 
     // =========================================================================
@@ -665,7 +752,9 @@
       const kt = parseNum(document.getElementById("inpKt").value);
       const es = parseNum(document.getElementById("inpEs").value);
 
-      const totalSisa = pb + pg + kt + es;
+      const totalTitik = pb + pg + kt + es;
+      const totalAlokasi = getTotalAllocatedQty();
+      const sisaEfektif = Math.max(0, totalTitik - totalAlokasi);
       const kapasitas = parseNum(document.getElementById("inpKapasitas").value) || 8;
 
       const lines = [
@@ -677,7 +766,7 @@
         `•Pg ${formatStockLine(pg)}`,
         `•KT ${formatStockLine(kt)}`,
         `•Es ${formatStockLine(es)}`,
-        `Total Ancak ${formatNumID(totalSisa)}/${formatNumID(kapasitas)}`
+        `Total Ancak ${formatNumID(sisaEfektif)}/${formatNumID(kapasitas)}`
       ];
 
       const footerLines = [];
@@ -719,6 +808,7 @@
       });
       renderAllocations();
       buildWhatsAppMessage();
+      saveFormDraft();
       scheduleAutoSave();
     }
 
@@ -726,6 +816,7 @@
       allocations = allocations.filter((a) => a.id !== id);
       renderAllocations();
       buildWhatsAppMessage();
+      saveFormDraft();
       scheduleAutoSave();
     }
 
@@ -755,6 +846,7 @@
       if (target) {
         target[field] = val;
         buildWhatsAppMessage();
+        saveFormDraft();
         scheduleAutoSave();
       }
     }
@@ -803,7 +895,7 @@
 
       if (error) {
         console.error("Supabase fetch error:", error);
-        setSyncStatus("offline", "Gagal Sinkron");
+        setSyncStatus("offline", "Lokal (Cek Tabel)");
         return;
       }
 
@@ -820,6 +912,8 @@
     }
 
     async function saveReportToCloud(isSilentAutoSave = false) {
+      saveFormDraft();
+
       const dateISO = document.getElementById("inpDate").value || getTodayISO();
       const timeRaw = document.getElementById("inpTime").value || getCurrentTimeInput();
       const hourInt = parseInt(timeRaw.split(":")[0], 10);
@@ -831,7 +925,9 @@
       const pg = parseNum(document.getElementById("inpPg").value);
       const kt = parseNum(document.getElementById("inpKt").value);
       const es = parseNum(document.getElementById("inpEs").value);
-      const totalSisa = pb + pg + kt + es;
+      const totalTitik = pb + pg + kt + es;
+      const totalAlokasi = getTotalAllocatedQty();
+      const sisaEfektif = Math.max(0, totalTitik - totalAlokasi);
 
       const existing = recordsMap[dateISO] || {
         tanggal: dateISO,
@@ -868,7 +964,7 @@
         jam_terjual: updatedJam,
         baru: baruInput !== "" ? parseNum(baruInput) : parseNum(existing.baru),
         sisa_kemarin: autoSisaKemarin,
-        sisa_hari_ini: totalSisa,
+        sisa_hari_ini: sisaEfektif,
         detail_sisa: { pb, pg, kt, es },
         alokasi: updatedAlokasi,
         penggorengan: fryMode,
@@ -1023,21 +1119,19 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       loadLocalCache();
-
-      const today = getTodayISO();
-      document.getElementById("inpDate").value = today;
-      document.getElementById("inpTime").value = getCurrentTimeInput();
-      document.getElementById("rekapDatePicker").value = today;
+      restoreFormDraft();
 
       document.getElementById("inpTerjual").addEventListener("input", () => {
         autoTerjualEnabled = false;
         buildWhatsAppMessage();
+        saveFormDraft();
         scheduleAutoSave();
       });
 
       ["inpDate", "inpTime", "inpBaru", "inpPb", "inpPg", "inpKt", "inpEs", "inpKapasitas", "inpFryCustom"].forEach((id) => {
         document.getElementById(id).addEventListener("input", () => {
           buildWhatsAppMessage();
+          saveFormDraft();
           scheduleAutoSave();
         });
       });
@@ -1051,6 +1145,7 @@
           document.getElementById("txtFryStatusLabel").textContent = labels[fryMode];
           document.getElementById("inpFryCustom").classList.toggle("hidden", fryMode !== "custom");
           buildWhatsAppMessage();
+          saveFormDraft();
           scheduleAutoSave();
         });
       });
@@ -1059,6 +1154,7 @@
         document.getElementById("inpDate").value = getTodayISO();
         document.getElementById("inpTime").value = getCurrentTimeInput();
         buildWhatsAppMessage();
+        saveFormDraft();
         scheduleAutoSave();
       });
 
@@ -1066,6 +1162,7 @@
         allocations = [];
         renderAllocations();
         buildWhatsAppMessage();
+        saveFormDraft();
         scheduleAutoSave();
       });
 
@@ -1079,6 +1176,7 @@
         photoDataUrl = "";
         photoFileName = "";
         renderPhotoPreview();
+        try { localStorage.removeItem(FORM_DRAFT_KEY); } catch (e) {}
         buildWhatsAppMessage();
         showToast("Form di-reset");
       });
